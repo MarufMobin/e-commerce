@@ -1,4 +1,4 @@
-import 'package:e_commerce/screens/todo_app.dart';
+import 'package:e_commerce/screens/e_commerce.dart';
 import 'package:flutter/material.dart';
 
 class MyApp extends StatelessWidget{
@@ -7,7 +7,7 @@ class MyApp extends StatelessWidget{
   Widget build(BuildContext context){
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: ToDoApp(),
+      home: ECommerce(),
     );
   }
 }
