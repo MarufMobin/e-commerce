@@ -1,3 +1,4 @@
+import 'package:e_commerce/controller/product_controller.dart';
 import 'package:e_commerce/widgets/product_card.dart';
 import 'package:flutter/material.dart';
 
@@ -9,6 +10,17 @@ class ECommerce extends StatefulWidget {
 }
 
 class _ECommerceState extends State<ECommerce> {
+  // Product Api are calling here
+  final ProductController productController = ProductController();
+
+  @override
+  void initState() {
+    super.initState();
+    setState(() {
+      productController.fetchProducts();
+    });
+  }
+
   // Dialog Box are code start here
   void productDialog() {
     TextEditingController _productNameTEController = TextEditingController();
@@ -86,10 +98,10 @@ class _ECommerceState extends State<ECommerce> {
         ),
         itemBuilder: (context, index) {
           return ProductCard(
-            onEdit: (){
+            onEdit: () {
               productDialog();
             },
-            onDelete: (){},
+            onDelete: () {},
           );
         },
       ),
@@ -119,4 +131,3 @@ class _ECommerceState extends State<ECommerce> {
     );
   }
 }
-
