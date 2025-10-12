@@ -1,14 +1,17 @@
+import 'package:e_commerce/models/product_model.dart';
 import 'package:flutter/material.dart';
 
 class ProductCard extends StatelessWidget {
   // On Click Function are here
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final Data product;
 
   const ProductCard({
     super.key,
     required this.onEdit,
     required this.onDelete,
+    required this.product,
   });
 
   @override
@@ -16,7 +19,7 @@ class ProductCard extends StatelessWidget {
     return Container(
       child: Column(
         children: [
-          SizedBox(height: 10,),
+          SizedBox(height: 10),
           // Only product Image related work are here
           Container(
             height: 140,
@@ -32,8 +35,14 @@ class ProductCard extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             child: Column(
               children: [
-                Text('Product Name', style: TextStyle(fontSize: 16)),
-                Text('Price: 50 | QTY: 20', style: TextStyle(fontSize: 16)),
+                Text(
+                  'Product Name : ${product.productName}',
+                  style: TextStyle(fontSize: 16),
+                ),
+                Text(
+                  'Price: ${product.totalPrice} | QTY: ${product.qty}',
+                  style: TextStyle(fontSize: 16),
+                ),
               ],
             ),
           ),
@@ -44,12 +53,18 @@ class ProductCard extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                IconButton(onPressed: onEdit, icon: Icon(Icons.edit, color: Colors.blue,)),
-                SizedBox(width: 5,),
-                IconButton(onPressed: onDelete, icon: Icon(Icons.delete, color: Colors.red,))
+                IconButton(
+                  onPressed: onEdit,
+                  icon: Icon(Icons.edit, color: Colors.blue),
+                ),
+                SizedBox(width: 5),
+                IconButton(
+                  onPressed: onDelete,
+                  icon: Icon(Icons.delete, color: Colors.red),
+                ),
               ],
             ),
-          )
+          ),
         ],
       ),
     );

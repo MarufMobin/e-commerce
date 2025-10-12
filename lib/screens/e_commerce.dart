@@ -15,10 +15,10 @@ class _ECommerceState extends State<ECommerce> {
 
   @override
   void initState() {
-    super.initState();
     setState(() {
       productController.fetchProducts();
     });
+    super.initState();
   }
 
   // Dialog Box are code start here
@@ -90,18 +90,42 @@ class _ECommerceState extends State<ECommerce> {
       appBar: _buildAppBar(),
       floatingActionButton: _buildFloatingActionButton(),
       body: GridView.builder(
-        itemCount: 10,
+        itemCount: productController.products.length,
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           crossAxisSpacing: 8,
           childAspectRatio: 0.6,
         ),
         itemBuilder: (context, index) {
+          var product = productController.products[index];
           return ProductCard(
+            product: product,
             onEdit: () {
               productDialog();
             },
-            onDelete: () {},
+            onDelete: () {
+              productController.deleteProduct(product.sId.toString()).then((
+                value,
+              ) async {
+                if (value == true) {
+                  await productController.fetchProducts();
+                  setState(() {});
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Product Deleted'),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Something Wrong'),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                }
+              });
+            },
           );
         },
       ),
