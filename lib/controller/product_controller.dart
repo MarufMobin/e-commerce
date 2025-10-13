@@ -19,6 +19,7 @@ class ProductController {
     }
   }
 
+  // Delete Product Code are here
   Future<bool> deleteProduct(String productId) async {
     final response = await http.get(Uri.parse(Urls.deleteProduct(productId)));
     if (response.statusCode == 200) {
@@ -28,4 +29,35 @@ class ProductController {
       return false;
     }
   }
+
+  // Product Create Related Code are here
+  Future<void> createProduct(
+    String productName,
+    String img,
+    int qty,
+    int unitePrice,
+    int totalPrice,
+    bool isUpdate,
+    String? productId,
+  ) async {
+    final response = await http.post(
+      Uri.parse(isUpdate ? Urls.updateProduct(productId!) : Urls.createProduct),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        "ProductName": productName,
+        "ProductCode": DateTime.now().microsecondsSinceEpoch,
+        "Img": img,
+        "Qty": qty,
+        "UnitPrice": unitePrice,
+        "TotalPrice": totalPrice,
+      }),
+    );
+
+    // Navigation after Create Product
+    if (response.statusCode == 201) {
+      fetchProducts();
+    }
+  }
+
+  // product Update Related work are here
 }

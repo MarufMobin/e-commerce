@@ -13,16 +13,26 @@ class _ECommerceState extends State<ECommerce> {
   // Product Api are calling here
   final ProductController productController = ProductController();
 
+  Future<void> fetchData() async {
+    await productController.fetchProducts();
+  }
+
   @override
   void initState() {
-    setState(() {
-      productController.fetchProducts();
-    });
+    fetchData();
     super.initState();
   }
 
   // Dialog Box are code start here
-  void productDialog() {
+  void productDialog({
+    String? id,
+    String? name,
+    String? img,
+    int? qty,
+    int? unitPrice,
+    int? totalPrice,
+    required bool isUpdate,
+  }) {
     TextEditingController _productNameTEController = TextEditingController();
     TextEditingController _productQTYTEController = TextEditingController();
     TextEditingController _productImageTEController = TextEditingController();
@@ -31,11 +41,24 @@ class _ECommerceState extends State<ECommerce> {
     TextEditingController _productTotalPriceTEController =
         TextEditingController();
 
+    // Update Controller related work are start here
+    _productNameTEController.text = name ?? '';
+    _productImageTEController.text = img ?? '';
+    _productQTYTEController.text = qty != null ? qty.toString() : '0';
+    _productImageTEController.text = img ?? '';
+    _productUnitPriceTEController.text = unitPrice != null
+        ? unitPrice.toString()
+        : '0';
+    _productTotalPriceTEController.text = totalPrice != null
+        ? totalPrice.toString()
+        : '0';
+    // Update Controller related work are end here
+
     // Show Dialog box code are here
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Add Product'),
+        title: Text(isUpdate ? 'Update Product' : 'Add Product'),
 
         // Add Product Fields Are here
         content: Column(
@@ -75,7 +98,25 @@ class _ECommerceState extends State<ECommerce> {
                   child: Text('Close'),
                 ),
                 SizedBox(width: 5),
-                ElevatedButton(onPressed: () {}, child: Text('Add Product')),
+                ElevatedButton(
+                  onPressed: () async {
+                    productController.createProduct(
+                      _productNameTEController.text,
+                      _productImageTEController.text,
+                      int.parse(_productQTYTEController.text.trim()),
+                      int.parse(_productUnitPriceTEController.text.trim()),
+                      int.parse(_productTotalPriceTEController.text.trim()),
+                      isUpdate,
+                      id,
+                    );
+                    // Pop the Pop up Form
+                    Navigator.pop(context);
+                    fetchData();
+                    await productController.fetchProducts();
+                    setState(() {});
+                  },
+                  child: Text(isUpdate ? 'Update Product' : 'Add Product'),
+                ),
               ],
             ),
           ],
@@ -101,7 +142,15 @@ class _ECommerceState extends State<ECommerce> {
           return ProductCard(
             product: product,
             onEdit: () {
-              productDialog();
+              productDialog(
+                isUpdate: true,
+                name: product.productName,
+                img: product.img,
+                id: product.sId,
+                qty: product.qty,
+                totalPrice: product.totalPrice,
+                unitPrice: product.unitPrice,
+              );
             },
             onDelete: () {
               productController.deleteProduct(product.sId.toString()).then((
@@ -135,7 +184,7 @@ class _ECommerceState extends State<ECommerce> {
   // Floating Action Button Are here
   FloatingActionButton _buildFloatingActionButton() {
     return FloatingActionButton(
-      onPressed: () => productDialog(),
+      onPressed: () => productDialog(isUpdate: false),
       child: Icon(Icons.add),
       backgroundColor: Colors.green,
       foregroundColor: Colors.white,
